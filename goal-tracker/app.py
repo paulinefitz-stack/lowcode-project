@@ -14,8 +14,17 @@ from datetime import date, timedelta
 from email.utils import parseaddr
 from functools import wraps
 
-from flask import (Flask, abort, flash, g, redirect, render_template,
-                   request, session, url_for)
+from flask import (
+    Flask,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 app = Flask(__name__)
 
@@ -950,7 +959,7 @@ def goal_revise(goal_id):
     for m in metrics:
         if not (end_changed or final_changed[m["id"]]):
             continue
-        plan, targets = plans[m["id"]]
+        _plan, targets = plans[m["id"]]
         rows, problem = rebuild_rows(m, targets, goal_start, new_end,
                                      finals[m["id"]], today)
         if problem == "end":

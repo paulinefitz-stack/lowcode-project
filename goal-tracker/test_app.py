@@ -10,10 +10,10 @@ _tmp = tempfile.mkdtemp()
 os.environ["GOALTRACKER_SECRET_KEY"] = "test-secret-key"
 os.environ["GOALTRACKER_DB"] = os.path.join(_tmp, "test.db")
 
-import app as goal_app  # noqa: E402
+import app as goal_app
 
 TODAY = date.today()
-iso = lambda d: d.isoformat()  # noqa: E731
+iso = lambda d: d.isoformat()
 
 
 class Client:
