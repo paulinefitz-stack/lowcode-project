@@ -1,0 +1,117 @@
+Run started:2026-12-09 23:31:06.784299+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Enter a password.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: .\app.py:667:15
+666	    if not password:
+667	        errors["password"] = "Enter a password."
+668	    elif not 10 <= len(password) <= 200:
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Use a password of 10 to 200 characters.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: .\app.py:669:15
+668	    elif not 10 <= len(password) <= 200:
+669	        errors["password"] = "Use a password of 10 to 200 characters."
+670	    if not errors:
+
+--------------------------------------------------
+>> Issue: [B107:hardcoded_password_default] Possible hardcoded password: 'password123'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b107_hardcoded_password_default.html
+   Location: .\init_db.py:47:0
+46	# ------------------------------------------------------------ sample data
+47	def add_user(db, name, email, password="password123"):
+48	    return db.execute(
+49	        "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+50	        (name, email, hash_password(password))).lastrowid
+51	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'test-secret-key'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: .\test_app.py:10:11
+9	_tmp = tempfile.mkdtemp()
+10	os.environ["GOALTRACKER_SECRET_KEY"] = "test-secret-key"
+11	os.environ["GOALTRACKER_DB"] = os.path.join(_tmp, "test.db")
+
+--------------------------------------------------
+>> Issue: [B107:hardcoded_password_default] Possible hardcoded password: 'correct horse battery'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b107_hardcoded_password_default.html
+   Location: .\test_app.py:37:0
+36	
+37	def register(client, name, email, password="correct horse battery"):
+38	    return client.post("/register", {"name": name, "email": email,
+39	                                     "password": password})
+40	
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: ''
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\test_app.py:79:12
+78	    def test_empty_fields_show_errors_and_keep_input(self):
+79	        r = register(Client(), "", "keep@example.com", password="")
+80	        html = r.get_data(as_text=True)
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'nope'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: .\test_app.py:92:61
+91	        c2 = Client()
+92	        bad = c2.post("/login", {"email": "ann@example.com", "password": "nope"})
+93	        self.assertEqual(bad.status_code, 400)
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'correct horse battery'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: .\test_app.py:95:32
+94	        ok = c2.post("/login", {"email": "ann@example.com",
+95	                                "password": "correct horse battery"})
+96	        self.assertEqual(ok.status_code, 302)
+97	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'y'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: .\test_app.py:101:63
+100	        c.get("/login")
+101	        r = c.c.post("/login", data={"email": "x@example.com", "password": "y"})
+102	        self.assertEqual(r.status_code, 400)
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1472
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 9
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 9
+		High: 0
+Files skipped (0):

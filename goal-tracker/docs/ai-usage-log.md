@@ -35,6 +35,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 17 | 2026-12-09 | Session 8 Step 3: pin and audit dependencies | Claude | [YOU] |
 | 18 | 2026-12-09 | Session 8 Step 4: fix the two B608 findings | Claude | [YOU] |
 | 19 | 2026-12-09 | Session 8 Step 4: secrets (.env, .env.example, README) | Claude | [YOU] |
+| 20 | 2026-12-09 | Session 8 Step 5: after scans and before/after summary | Claude | [YOU] |
 
 ## Log entries
 
@@ -466,6 +467,27 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **What it produced:** confirmed `app.py` already reads the secret key from the environment and refuses to start without it; searched my whole Git history and found no committed secret (only the test value `test-secret-key`); added `.env` to `.gitignore`; created `.env.example` with placeholders; wrote setup steps in `README.md`, which was empty; added row 3 to section 5 of the security report.
 - **Decision:** [YOU]
 - **Why:** [YOU]
-- **What I checked:** [YOU: e.g. pytest result; opened .env.example and confirmed no real key]
+- **What I checked:** `cat .env.example` showed placeholder values only, no real key; `pytest` 16 passed. [YOU: anything else]
 - **Decisions the AI made that I did not specify:** kept my variable name `GOALTRACKER_SECRET_KEY` and existing error message instead of the practical's `os.environ["SECRET_KEY"]`; did not add `python-dotenv` (standard library only), so `.env` is loaded with `set -a; source .env; set +a`; wrote the whole README, including a warning not to load sample data on a live server.
+- **Commit:** `b706d2d` Secrets: ignore .env, add .env.example with placeholders, document setup in README
+
+---
+
+### Entry 20: Session 8 Step 5: after scans and before/after summary
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to run the "after" scans and finish the security report.
+- **Prompt (verbatim):** I pasted the Step 5 instructions from the practical, starting:
+
+  ```text
+  Step 5 — Prove the improvement
+  bandit -r . -x ./.venv,./tests -f json -o security/bandit-after.json
+  ```
+
+- **What it produced:** adjusted scan commands (Bandit also excluding `.venv-semgrep`; Semgrep run from its own environment; text copies saved); after my scans, sections 6–8 of `docs/security-report.md`: the before/after table with my real numbers (not the practical's example numbers) and the acceptance criteria checklist.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** after scans on my PC: Bandit 0 High, 0 Medium, 9 Low (1 skipped by `nosec`); Semgrep 0 findings; pip-audit no known vulnerabilities. [YOU: anything else]
+- **Decisions the AI made that I did not specify:** added `./.venv-semgrep` to the Bandit exclude list for the "after" scan only; ticked every acceptance criterion as met; left the summary (section 8) for me to write.
 - **Commit:** [YOU]

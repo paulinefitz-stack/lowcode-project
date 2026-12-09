@@ -120,12 +120,40 @@ There were no High findings, so the two Medium findings were worked first. Each 
 | 1 | B608 MEDIUM `app.py:429`: `ORDER BY version_no {order}` built with an f-string | **Fixed.** Replaced with two fixed queries (`_LATEST_PLAN_SQL`, `_FIRST_PLAN_SQL`); `load_plan()` picks one. No SQL is built from variables. | 16 passed | Medium 2 → 1 | `eee14d0` |
 | 2 | B608 MEDIUM `init_db.py:203`: `SELECT COUNT(*) FROM {t}` | **Justified.** SQLite cannot take a table name as a `?` parameter. `t` comes from `sqlite_master`, not user input, in a setup script only the developer runs. Marked `# nosec B608` (and `# noqa: S608` for Ruff) with the reason written in a comment above it. | 16 passed | Medium 1 → 0 | `ae5dd8d` |
 
-| 3 | Secrets (practical checklist) | **Already in place, documentation added.** `app.py` reads `GOALTRACKER_SECRET_KEY` from the environment and raises an error if it is unset (the "fails loudly" behaviour the practical asks for). Added `.env` to `.gitignore`, committed `.env.example` with placeholder values only, and wrote setup steps in `README.md` (it was empty, although the app's error message points to it). | [YOU: result] | no change expected | [YOU] |
+| 3 | Secrets (practical checklist) | **Already in place, documentation added.** `app.py` reads `GOALTRACKER_SECRET_KEY` from the environment and raises an error if it is unset (the "fails loudly" behaviour the practical asks for). Added `.env` to `.gitignore`, committed `.env.example` with placeholder values only, and wrote setup steps in `README.md` (it was empty, although the app's error message points to it). | 16 passed | no change (Medium 0, High 0) | `b706d2d` |
 
 **Secrets in Git history:** the whole history (all branches) was searched for committed secret keys. None was found; the only hard-coded key is `test-secret-key` in `test_app.py`, a test value. So no secret needs rotating.
 
 The Low findings are justified in section 2 and left unchanged.
 
-## 6. Before and after
+## 6. Before and after (Step 5)
 
-[to do]
+"After" scans run on 2026-12-09 after commits `eee14d0`, `ae5dd8d` and `b706d2d`.
+
+| Tool | Before | After |
+|---|---|---|
+| Bandit HIGH | 0 | 0 |
+| Bandit MEDIUM | 2 | 0 (1 justified with `# nosec B608`, see section 5) |
+| Bandit LOW | 9 | 9 (all justified, see section 2) |
+| Semgrep (`p/python`, 151 rules) | 0 | 0 |
+| pip-audit | 0 | 0 |
+
+- **Evidence:** before: `security/bandit-before.json`, `bandit-before.txt`, `bandit-ll-before.txt`, `semgrep-before.json`, `semgrep-before.txt`, `pip-audit-before.json`, `pip-audit-before.txt`; after: `security/bandit-after.json`, `bandit-after.txt`, `semgrep-after.json`, `semgrep-after.txt`, `pip-audit-after.txt`.
+- The "after" Bandit scan also excludes `./.venv-semgrep`, which did not exist at the "before" scan. The same 3 Python files were scanned both times (1,469 lines before, 1,472 after, the difference being the fix and the justification comment).
+- The biggest dependency improvement does not show in the pip-audit count: `requirements.txt` went from unpinned (`Flask>=3.0`) to 8 exact versions, so the audit now checks exactly what gets installed.
+
+## 7. Acceptance criteria
+
+| Criterion | Met? | Evidence |
+|---|---|---|
+| Before and after scan outputs committed under `security/` | Yes | files listed in section 6 |
+| Every finding triaged: ID, meaning, real or not, action | Yes | section 2 (all 11 Bandit findings); Semgrep and pip-audit had none |
+| Zero HIGH findings remaining, or each justified in writing | Yes | there were never any HIGH findings |
+| No hardcoded secrets; `.env.example` with placeholders only | Yes | key read from `GOALTRACKER_SECRET_KEY`; Git history searched, none committed; `.env` ignored; `.env.example` committed (`b706d2d`) |
+| `requirements.txt` fully pinned | Yes | 8 packages with `==` (`24917c8`) |
+| `pytest` still passes after remediation | Yes | 16 passed after each fix |
+| Each fix is its own commit, naming the finding | Yes | `eee14d0` (B608 app.py), `ae5dd8d` (B608 init_db.py), `b706d2d` (secrets) |
+
+## 8. Summary
+
+[YOU: two or three sentences in your own words: what the scans found, what you changed, and what you learned about checking AI-generated code]
