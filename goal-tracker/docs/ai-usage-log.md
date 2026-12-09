@@ -34,6 +34,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 16 | 2026-12-09 | Session 8 Step 2: Semgrep scan | Claude | [YOU] |
 | 17 | 2026-12-09 | Session 8 Step 3: pin and audit dependencies | Claude | [YOU] |
 | 18 | 2026-12-09 | Session 8 Step 4: fix the two B608 findings | Claude | [YOU] |
+| 19 | 2026-12-09 | Session 8 Step 4: secrets (.env, .env.example, README) | Claude | [YOU] |
 
 ## Log entries
 
@@ -450,6 +451,21 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **What it produced:** an explanation of B608 (SQL injection) and why `app.py:429` was not really exploitable; edited `load_plan()` in `app.py` on my PC to use two fixed queries; then added a justification comment and `# nosec B608` to `init_db.py:203`; section 5 of `docs/security-report.md`. It checked my files matched GitHub before editing, and ran the tests on its own copy first.
 - **Decision:** [YOU]
 - **Why:** [YOU]
-- **What I checked:** Fix 1: `pytest` 16 passed; Bandit Medium went from 2 to 1. Fix 2: [YOU: pytest and Bandit result]
+- **What I checked:** Fix 1: `pytest` 16 passed; Bandit Medium went from 2 to 1. Fix 2: `pytest` 16 passed; Bandit Medium went from 1 to 0, High 0.
 - **Decisions the AI made that I did not specify:** fixed `app.py:429` even though it was a false positive, rather than just justifying it; justified `init_db.py:203` with `# nosec` instead of rewriting it; added `# noqa: S608` so Ruff stays quiet too; left the Low findings as they are.
-- **Commit:** `eee14d0` Fix B608 in app.py; [YOU: Fix 2 commit]
+- **Commit:** `eee14d0` Fix B608 in app.py; `ae5dd8d` Justify B608 in init_db.py
+
+---
+
+### Entry 19: Session 8 Step 4: secrets (.env, .env.example, README)
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to check the secrets part of Step 4 and add what was missing.
+- **Prompt (verbatim):** same Step 4 instructions as Entry 18 (the "Secrets" part).
+- **What it produced:** confirmed `app.py` already reads the secret key from the environment and refuses to start without it; searched my whole Git history and found no committed secret (only the test value `test-secret-key`); added `.env` to `.gitignore`; created `.env.example` with placeholders; wrote setup steps in `README.md`, which was empty; added row 3 to section 5 of the security report.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** [YOU: e.g. pytest result; opened .env.example and confirmed no real key]
+- **Decisions the AI made that I did not specify:** kept my variable name `GOALTRACKER_SECRET_KEY` and existing error message instead of the practical's `os.environ["SECRET_KEY"]`; did not add `python-dotenv` (standard library only), so `.env` is loaded with `set -a; source .env; set +a`; wrote the whole README, including a warning not to load sample data on a live server.
+- **Commit:** [YOU]

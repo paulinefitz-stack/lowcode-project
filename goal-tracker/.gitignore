@@ -4,3 +4,5 @@ instance/
 *.pyc
 *.db
 .venv-semgrep/
+# local secrets: never commit; copy .env.example to .env instead
+.env

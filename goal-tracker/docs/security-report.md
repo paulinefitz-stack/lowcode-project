@@ -118,7 +118,11 @@ There were no High findings, so the two Medium findings were worked first. Each 
 | # | Finding | Action | Tests | Bandit after | Commit |
 |---|---|---|---|---|---|
 | 1 | B608 MEDIUM `app.py:429`: `ORDER BY version_no {order}` built with an f-string | **Fixed.** Replaced with two fixed queries (`_LATEST_PLAN_SQL`, `_FIRST_PLAN_SQL`); `load_plan()` picks one. No SQL is built from variables. | 16 passed | Medium 2 → 1 | `eee14d0` |
-| 2 | B608 MEDIUM `init_db.py:203`: `SELECT COUNT(*) FROM {t}` | **Justified.** SQLite cannot take a table name as a `?` parameter. `t` comes from `sqlite_master`, not user input, in a setup script only the developer runs. Marked `# nosec B608` (and `# noqa: S608` for Ruff) with the reason written in a comment above it. | [YOU: result] | [YOU: Medium 1 → 0] | [YOU] |
+| 2 | B608 MEDIUM `init_db.py:203`: `SELECT COUNT(*) FROM {t}` | **Justified.** SQLite cannot take a table name as a `?` parameter. `t` comes from `sqlite_master`, not user input, in a setup script only the developer runs. Marked `# nosec B608` (and `# noqa: S608` for Ruff) with the reason written in a comment above it. | 16 passed | Medium 1 → 0 | `ae5dd8d` |
+
+| 3 | Secrets (practical checklist) | **Already in place, documentation added.** `app.py` reads `GOALTRACKER_SECRET_KEY` from the environment and raises an error if it is unset (the "fails loudly" behaviour the practical asks for). Added `.env` to `.gitignore`, committed `.env.example` with placeholder values only, and wrote setup steps in `README.md` (it was empty, although the app's error message points to it). | [YOU: result] | no change expected | [YOU] |
+
+**Secrets in Git history:** the whole history (all branches) was searched for committed secret keys. None was found; the only hard-coded key is `test-secret-key` in `test_app.py`, a test value. So no secret needs rotating.
 
 The Low findings are justified in section 2 and left unchanged.
 
