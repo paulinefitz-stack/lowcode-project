@@ -29,6 +29,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 11 | 2026-12-06 | Find what I had committed and recover lost files | Claude | Accepted |
 | 12 | 2026-12-06 | Answer the open questions in the data model | Claude | Modified |
 | 13 | 2026-12-06 | CA2 gap check against the Session 5 kit | Claude | [YOU] |
+| 14 | 2026-12-09 | Session 8 Step 0: Bandit security baseline | Claude | [YOU] |
 
 ## Log entries
 
@@ -343,3 +344,24 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **What I checked:** [YOU]
 - **Decisions the AI made that I did not specify:** it first said 5 delete rules were flagged and corrected this to 9 after checking again.
 - **Commit:** [YOU: when this log is committed]
+
+---
+
+### Entry 14: Session 8 Step 0: Bandit security baseline
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to run the Session 8 security baseline on my Windows PC and get past install errors.
+- **Prompt (verbatim):**
+
+  ```text
+  I'm am back on the course app, ask is this Session 8 Practical — Security Audit of AI-Generated Code
+  ```
+
+  (followed by the Step 0 commands from the practical, then my terminal output pasted twice)
+- **What it produced:** ran Bandit on a copy of my goal-tracker branch to preview the result; gave Windows/Git Bash versions of the commands (`source .venv/Scripts/activate` instead of `bin`); diagnosed the failed install: Semgrep's dependency `ruamel.yaml.clib` has no build for Python 3.15, and because all three tools were in one `pip install`, Bandit and pip-audit didn't install either; told me to install `bandit pip-audit` on their own and run Semgrep later under Python 3.13.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** ran Bandit on my own PC; it matched the preview exactly: 1,469 lines, 11 issues (0 High, 2 Medium B608 SQL, 9 Low B105/B106/B107 hardcoded password). [YOU: anything else]
+- **Decisions the AI made that I did not specify:** left `test_app.py` in the baseline even though `-x ./tests` doesn't exclude it (my tests aren't in a `tests/` folder), so 7 of the 9 Low issues come from test passwords; called both Medium findings likely false positives, to be confirmed at the fix step.
+- **Commit:** `9b47207` Session 8: Bandit baseline before fixes (0 High, 2 Medium, 9 Low)
