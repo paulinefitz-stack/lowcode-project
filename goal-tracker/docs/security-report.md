@@ -57,7 +57,24 @@ Passwords are hashed with `hashlib.scrypt` and a random salt.
 
 ## 3. Semgrep (Step 2)
 
-[to do]
+- **Date:** 2026-12-09
+- **Tool:** Semgrep (installed with pip), run in a separate environment `.venv-semgrep` on Python 3.13, because Semgrep does not yet install on Python 3.15
+- **Command:** `semgrep --config=p/python --exclude .venv --exclude .venv-semgrep .`
+- **Scope:** files tracked by git; 3 Python files (`app.py`, `init_db.py`, `test_app.py`)
+- **Result:** 151 rules run, **0 findings**
+- **Evidence:** `security/semgrep-before.json`, `security/semgrep-before.txt`
+
+### New findings for the triage table
+
+None. Semgrep found nothing that Bandit missed: no missing timeouts, no unsafe deserialisation (e.g. `pickle`, `yaml.load`), and no risky Flask patterns.
+
+### Bandit and Semgrep compared
+
+- Semgrep did **not** flag the two f-string SQL queries that Bandit reported (B608). This supports the triage that they are not real injection risks: no user input reaches them. Bandit flags any SQL built with string formatting; Semgrep's rules look for user input flowing into the query.
+- Semgrep did not flag the test passwords that Bandit did, so it reported no false positives here.
+- Limits: only the free `p/python` rules were used (Semgrep says 923 "pro" rules need a login), and the scan only covers files tracked by git.
+
+[YOU: your view on what the two tools together tell you]
 
 ## 4. pip-audit (Step 3)
 

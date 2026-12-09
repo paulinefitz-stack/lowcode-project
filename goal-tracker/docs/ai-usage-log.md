@@ -31,6 +31,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 13 | 2026-12-06 | CA2 gap check against the Session 5 kit | Claude | [YOU] |
 | 14 | 2026-12-09 | Session 8 Step 0: Bandit security baseline | Claude | [YOU] |
 | 15 | 2026-12-09 | Session 8 Step 1: Bandit triage | Claude | [YOU] |
+| 16 | 2026-12-09 | Session 8 Step 2: Semgrep scan | Claude | [YOU] |
 
 ## Log entries
 
@@ -387,3 +388,24 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **What I checked:** [YOU: e.g. looked at app.py:429 and init_db.py:203 myself]
 - **Decisions the AI made that I did not specify:** marked both B608 findings as false positives; proposed fixing `app.py:429` anyway (two fixed queries) but only justifying `init_db.py:203` with `# nosec`; treated the 7 test-file findings as false positives; flagged `password123` sample data as "partly real".
 - **Commit:** `36f8d85` Session 8 Step 1: Bandit triage in security report
+
+---
+
+### Entry 16: Session 8 Step 2: Semgrep scan
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to get Semgrep running (it failed to install on Python 3.15) and add the results to my security report.
+- **Prompt (verbatim):** I pasted the Step 2 instructions from the practical, starting:
+
+  ```text
+  Step 2 — Semgrep
+  semgrep --config=p/python --json -o security/semgrep-before.json .
+  ```
+
+- **What it produced:** setup steps for a separate Python 3.13 environment (`.venv-semgrep`, added to `.gitignore`); scan commands with `--exclude` for both environments and a text copy of the output; after my scan, section 3 of `docs/security-report.md` (0 findings, comparison with Bandit).
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** ran Semgrep on my own PC: 151 rules, 3 files, 0 findings. [YOU: anything else]
+- **Decisions the AI made that I did not specify:** used a separate environment rather than downgrading the app's Python; added `--exclude .venv --exclude .venv-semgrep` to the practical's commands; did not log in to Semgrep for the extra pro rules; interpreted Semgrep not flagging the f-string SQL as support for the Bandit triage.
+- **Commit:** [YOU: when this is committed]
