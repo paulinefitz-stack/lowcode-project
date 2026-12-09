@@ -386,4 +386,4 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **Why:** [YOU]
 - **What I checked:** [YOU: e.g. looked at app.py:429 and init_db.py:203 myself]
 - **Decisions the AI made that I did not specify:** marked both B608 findings as false positives; proposed fixing `app.py:429` anyway (two fixed queries) but only justifying `init_db.py:203` with `# nosec`; treated the 7 test-file findings as false positives; flagged `password123` sample data as "partly real".
-- **Commit:** [YOU: when the report is committed]
+- **Commit:** `36f8d85` Session 8 Step 1: Bandit triage in security report
