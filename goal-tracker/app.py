@@ -423,11 +423,16 @@ def judge(shortfall, tolerance, magnitude):
     return "off_track"
 
 
+# Two fixed queries instead of building ORDER BY with an f-string (Bandit B608).
+_LATEST_PLAN_SQL = ("SELECT * FROM plan_versions WHERE metric_id = ?"
+                    " ORDER BY version_no DESC LIMIT 1")
+_FIRST_PLAN_SQL = ("SELECT * FROM plan_versions WHERE metric_id = ?"
+                   " ORDER BY version_no ASC LIMIT 1")
+
+
 def load_plan(db, metric_id, latest=True):
-    order = "DESC" if latest else "ASC"
-    plan = db.execute(
-        "SELECT * FROM plan_versions WHERE metric_id = ?"
-        f" ORDER BY version_no {order} LIMIT 1", (metric_id,)).fetchone()
+    sql = _LATEST_PLAN_SQL if latest else _FIRST_PLAN_SQL
+    plan = db.execute(sql, (metric_id,)).fetchone()
     targets = db.execute(
         "SELECT id, week_start, target_value, description FROM weekly_targets"
         " WHERE plan_version_id = ? ORDER BY week_start",
