@@ -1,0 +1,41 @@
+# Custom Semgrep rules for the Goal Tracker app (Session 8 stretch task).
+# Run:  semgrep --config security/rules/ --exclude .venv --exclude .venv-semgrep .
+rules:
+  - id: sqlite-execute-fstring
+    languages: [python]
+    severity: WARNING
+    message: >-
+      SQL passed to execute() is built with an f-string. Use "?" parameters
+      for values, or fixed query strings. If a table name really must be
+      inserted, explain why in a comment and add "# nosemgrep" to the line.
+    pattern-either:
+      # f-string passed straight in, including "..." f"..." split over lines
+      - patterns:
+          - pattern: $DB.execute($Q, ...)
+          - metavariable-pattern:
+              metavariable: $Q
+              patterns:
+                - pattern: f"..."
+      # f-string built first, then passed in
+      - patterns:
+          - pattern: $DB.execute($SQL, ...)
+          - pattern-inside: |
+              $SQL = f"..."
+              ...
+    metadata:
+      cwe: "CWE-89: SQL injection"
+      why: >-
+        Bandit (B608) flagged this pattern in app.py and init_db.py, but
+        Semgrep's p/python rules did not, because the app uses sqlite3
+        directly. This rule makes Semgrep check for it too.
+
+  - id: flask-render-template-string
+    languages: [python]
+    severity: ERROR
+    message: >-
+      render_template_string() can allow template injection if any part of
+      the template comes from a user. Use render_template() with a file in
+      templates/ instead.
+    pattern: render_template_string(...)
+    metadata:
+      cwe: "CWE-1336: template injection"

@@ -204,7 +204,7 @@ def main(argv=None):
             # sqlite_master (the database's own table list), not from user
             # input, and this script is only run by the developer.
             sql = f"SELECT COUNT(*) FROM {t}"  # nosec B608  # noqa: S608
-            n = db.execute(sql).fetchone()[0]
+            n = db.execute(sql).fetchone()[0]  # nosemgrep
             print(f"  {t:<15} {n:>4} rows")
     finally:
         db.close()

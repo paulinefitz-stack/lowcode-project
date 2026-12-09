@@ -36,6 +36,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 18 | 2026-12-09 | Session 8 Step 4: fix the two B608 findings | Claude | [YOU] |
 | 19 | 2026-12-09 | Session 8 Step 4: secrets (.env, .env.example, README) | Claude | [YOU] |
 | 20 | 2026-12-09 | Session 8 Step 5: after scans and before/after summary | Claude | [YOU] |
+| 21 | 2026-12-09 | Session 8 stretch: custom Semgrep rules | Claude | [YOU] |
 
 ## Log entries
 
@@ -490,4 +491,24 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **Why:** [YOU]
 - **What I checked:** after scans on my PC: Bandit 0 High, 0 Medium, 9 Low (1 skipped by `nosec`); Semgrep 0 findings; pip-audit no known vulnerabilities. [YOU: anything else]
 - **Decisions the AI made that I did not specify:** added `./.venv-semgrep` to the Bandit exclude list for the "after" scan only; ticked every acceptance criterion as met; left the summary (section 8) for me to write.
+- **Commit:** `3ea0169` Session 8 Step 5: after scans and before/after summary
+
+---
+
+### Entry 21: Session 8 stretch: custom Semgrep rules
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to write a custom Semgrep rule for a pattern specific to my app.
+- **Prompt (verbatim):**
+
+  ```text
+  can you do the stretch
+  ```
+
+- **What it produced:** `security/rules/goal-tracker.yml` with two rules: `sqlite-execute-fstring` (the f-string SQL pattern Bandit found and `p/python` missed) and `flask-render-template-string` (the practical's example); tested them on my before code (2 findings, the same lines as Bandit B608) and after code; added `# nosemgrep` to the justified line in `init_db.py`; section 8 of the security report.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** [YOU: e.g. ran the rule on my PC and got 0 findings; pytest result]
+- **Decisions the AI made that I did not specify:** chose the f-string SQL rule as the app-specific one; also included the practical's `render_template_string` example; suppressed the justified `init_db.py` line with `# nosemgrep` rather than leaving it reported; did not add a rule test file, because a deliberately unsafe `.py` example would show up in my Bandit scans.
 - **Commit:** [YOU]

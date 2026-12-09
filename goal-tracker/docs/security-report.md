@@ -154,6 +154,29 @@ The Low findings are justified in section 2 and left unchanged.
 | `pytest` still passes after remediation | Yes | 16 passed after each fix |
 | Each fix is its own commit, naming the finding | Yes | `eee14d0` (B608 app.py), `ae5dd8d` (B608 init_db.py), `b706d2d` (secrets) |
 
-## 8. Summary
+## 8. Stretch: custom Semgrep rules
+
+File: `security/rules/goal-tracker.yml`. Run with:
+
+```bash
+semgrep --config security/rules/ --exclude .venv --exclude .venv-semgrep .
+```
+
+| Rule | What it catches | Why this app needs it |
+|---|---|---|
+| `sqlite-execute-fstring` | SQL built with an f-string and passed to `execute()`, either directly (including `"..." f"..."` split over lines) or through a variable first | My app uses `sqlite3` directly. Bandit flagged this pattern (B608) twice, but Semgrep's `p/python` rules did not, so this rule closes that gap. |
+| `flask-render-template-string` | Any call to `render_template_string()` | Template injection risk if user text ever becomes part of a template. My app uses `render_template()` with files, and this keeps it that way. |
+
+**Tested:**
+
+| Code | Findings |
+|---|---|
+| Before fixes (commit `9b47207`) | 2: `app.py:428` and `init_db.py:203` (the same two lines as Bandit B608) |
+| After fixes | 1: `init_db.py:207`, the justified table-name line, then marked `# nosemgrep` next to its written reason |
+| After adding `# nosemgrep` | 0 |
+
+`pytest` still passes (16 tests) and Bandit is unchanged (0 High, 0 Medium).
+
+## 9. Summary
 
 [YOU: two or three sentences in your own words: what the scans found, what you changed, and what you learned about checking AI-generated code]
