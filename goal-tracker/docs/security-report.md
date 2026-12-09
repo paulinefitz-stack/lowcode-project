@@ -1,0 +1,68 @@
+# Security report: Goal & Plan Tracker
+
+Session 8 practical: security audit of AI-generated code. Part of the CA2 submission.
+
+## 1. Baseline (Step 0)
+
+- **Date:** 2026-12-09
+- **Tool:** Bandit 1.9.4, Python 3.15.0, Windows (Git Bash)
+- **Command:** `bandit -r . -x ./.venv,./tests`
+- **Scope:** 1,469 lines of code (`app.py`, `init_db.py`, `test_app.py`)
+- **Result:** 11 issues: **0 High, 2 Medium, 9 Low** (all Medium confidence)
+- **Evidence:** `security/bandit-before.json` (commit `9b47207`)
+
+Note: `test_app.py` is in the project folder, not a `tests/` folder, so `-x ./tests` did not exclude it. Its findings are left in the baseline and triaged below.
+
+## 2. Bandit triage (Step 1)
+
+Command for Medium and High only: `bandit -r . -x ./.venv,./tests -ll` → 2 findings.
+
+### Medium and High
+
+| ID | Severity | File:line | What it means | Real? | Action |
+|---|---|---|---|---|---|
+| B608 | MEDIUM | app.py:429 | SQL built with an f-string: `ORDER BY version_no {order}` in `load_plan()` | No: `order` can only be `"ASC"` or `"DESC"`, chosen in code from the `latest` True/False argument. No user input reaches it, and `metric_id` is already a `?` parameter. | Fix anyway: replace the f-string with two fixed query strings so no SQL is built from variables. |
+| B608 | MEDIUM | init_db.py:203 | SQL built with an f-string: `SELECT COUNT(*) FROM {t}` | No: `t` comes from `sqlite_master` (the database's own table list), in a setup script run by the developer only, never by the web app. Table names can't be `?` parameters in SQLite. | Justify: add `# nosec B608` with a comment explaining why. |
+
+**Headline:** no real SQL injection. Every query that uses user input passes it as a `?` parameter.
+
+### Low
+
+| ID | Severity | File:line | What it means | Real? | Action |
+|---|---|---|---|---|---|
+| B105 | LOW | app.py:662 | "Hardcoded password": `"Enter a password."` | No: a validation error message, not a password. | Justify, no change. |
+| B105 | LOW | app.py:664 | "Hardcoded password": `"Use a password of 10 to 200 characters."` | No: a validation error message. | Justify, no change. |
+| B107 | LOW | init_db.py:47 | Default password `"password123"` for sample users | Partly: sample data only, stored hashed, but anyone who knows it could log in as a sample user if the sample database were ever put online. | Keep for local testing; record that sample data must never be loaded on a live server. |
+| B105 | LOW | test_app.py:10 | Test secret key `"test-secret-key"` | No: test-only value; the real key is read from the `GOALTRACKER_SECRET_KEY` environment variable. | Justify, no change. |
+| B107 | LOW | test_app.py:37 | Default test password `"correct horse battery"` | No: test data. | Justify, no change. |
+| B106 | LOW | test_app.py:79 | Empty password `""` | No: a test that empty fields are rejected. | Justify, no change. |
+| B105 | LOW | test_app.py:92 | Wrong password `"nope"` | No: a test that a wrong password fails. | Justify, no change. |
+| B105 | LOW | test_app.py:95 | Test password `"correct horse battery"` | No: test data. | Justify, no change. |
+| B105 | LOW | test_app.py:101 | Password `"y"` | No: a test that a bad login fails. | Justify, no change. |
+
+### Common risks checked and not present
+
+| ID | Risk | Finding in my code |
+|---|---|---|
+| B105/B106 | Hardcoded secret key (`app.secret_key = 'dev'`) | Not present. `app.py` reads `GOALTRACKER_SECRET_KEY` from the environment and refuses to start without it. |
+| B201 | Flask `debug=True` | Not present. There is no `app.run(debug=True)`; the app is started with `flask --app app run`. |
+| B311 | `random` used for security | Not present. Only `secrets` is used for tokens and salts. |
+| B113 | Request without timeout | Not present. The app makes no outgoing HTTP requests. |
+
+Passwords are hashed with `hashlib.scrypt` and a random salt.
+
+### My review
+
+[YOU: do you agree with each "Real?" and "Action"? Change any you disagree with.]
+
+## 3. Semgrep (Step 2)
+
+[to do]
+
+## 4. pip-audit (Step 3)
+
+[to do]
+
+## 5. Before and after
+
+[to do]

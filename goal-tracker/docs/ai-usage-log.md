@@ -30,6 +30,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 12 | 2026-12-06 | Answer the open questions in the data model | Claude | Modified |
 | 13 | 2026-12-06 | CA2 gap check against the Session 5 kit | Claude | [YOU] |
 | 14 | 2026-12-09 | Session 8 Step 0: Bandit security baseline | Claude | [YOU] |
+| 15 | 2026-12-09 | Session 8 Step 1: Bandit triage | Claude | [YOU] |
 
 ## Log entries
 
@@ -365,3 +366,24 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **What I checked:** ran Bandit on my own PC; it matched the preview exactly: 1,469 lines, 11 issues (0 High, 2 Medium B608 SQL, 9 Low B105/B106/B107 hardcoded password). [YOU: anything else]
 - **Decisions the AI made that I did not specify:** left `test_app.py` in the baseline even though `-x ./tests` doesn't exclude it (my tests aren't in a `tests/` folder), so 7 of the 9 Low issues come from test passwords; called both Medium findings likely false positives, to be confirmed at the fix step.
 - **Commit:** `9b47207` Session 8: Bandit baseline before fixes (0 High, 2 Medium, 9 Low)
+
+---
+
+### Entry 15: Session 8 Step 1: Bandit triage
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to triage every Bandit finding into `docs/security-report.md`.
+- **Prompt (verbatim):** I pasted the Step 1 instructions from the practical, starting:
+
+  ```text
+  Step 1 — Bandit (Lab Block 1)
+  bandit -r . -x ./.venv,./tests -ll        # medium and high only
+  ```
+
+- **What it produced:** `docs/security-report.md` with the baseline, a triage table for the 2 Medium and 9 Low findings, and a check of the common risks named in the practical (hardcoded secret key, debug mode, `random`, requests without timeout), none of which are in my code.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** [YOU: e.g. looked at app.py:429 and init_db.py:203 myself]
+- **Decisions the AI made that I did not specify:** marked both B608 findings as false positives; proposed fixing `app.py:429` anyway (two fixed queries) but only justifying `init_db.py:203` with `# nosec`; treated the 7 test-file findings as false positives; flagged `password123` sample data as "partly real".
+- **Commit:** [YOU: when the report is committed]
