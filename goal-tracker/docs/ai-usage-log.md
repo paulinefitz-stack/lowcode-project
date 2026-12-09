@@ -32,6 +32,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 14 | 2026-12-09 | Session 8 Step 0: Bandit security baseline | Claude | [YOU] |
 | 15 | 2026-12-09 | Session 8 Step 1: Bandit triage | Claude | [YOU] |
 | 16 | 2026-12-09 | Session 8 Step 2: Semgrep scan | Claude | [YOU] |
+| 17 | 2026-12-09 | Session 8 Step 3: pin and audit dependencies | Claude | [YOU] |
 
 ## Log entries
 
@@ -408,4 +409,25 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **Why:** [YOU]
 - **What I checked:** ran Semgrep on my own PC: 151 rules, 3 files, 0 findings. [YOU: anything else]
 - **Decisions the AI made that I did not specify:** used a separate environment rather than downgrading the app's Python; added `--exclude .venv --exclude .venv-semgrep` to the practical's commands; did not log in to Semgrep for the extra pro rules; interpreted Semgrep not flagging the f-string SQL as support for the Bandit triage.
+- **Commit:** `de18727` Session 8 Step 2: Semgrep scan (0 findings)
+
+---
+
+### Entry 17: Session 8 Step 3: pin and audit dependencies
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to pin `requirements.txt` and record the pip-audit result in my security report.
+- **Prompt (verbatim):** I pasted the Step 3 instructions from the practical, starting:
+
+  ```text
+  Step 3 — Dependencies (Lab Block 2)
+  pip freeze > requirements.txt      # if yours is still unpinned, this is the fix
+  ```
+
+- **What it produced:** checked my `requirements.txt` (only `Flask>=3.0`); warned that a plain `pip freeze` would add Bandit, pip-audit and their dependencies; gave a `grep` command that pins only Flask and its 7 dependencies; after my run, section 4 of `docs/security-report.md`.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** `cat requirements.txt` showed 8 pinned packages; pip-audit reported no known vulnerabilities. I first ran the commands in the wrong environment (`.venv-semgrep`), which overwrote `requirements.txt`; re-running in `.venv` fixed it. [YOU: anything else]
+- **Decisions the AI made that I did not specify:** filtered `pip freeze` instead of using it as the practical says; saved the full freeze separately as evidence; did not make a separate `requirements-dev.txt` for the security tools.
 - **Commit:** [YOU: when this is committed]

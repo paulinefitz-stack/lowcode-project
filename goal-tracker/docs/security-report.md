@@ -76,9 +76,40 @@ None. Semgrep found nothing that Bandit missed: no missing timeouts, no unsafe d
 
 [YOU: your view on what the two tools together tell you]
 
-## 4. pip-audit (Step 3)
+## 4. pip-audit: dependencies (Step 3)
 
-[to do]
+- **Date:** 2026-12-09
+- **Tool:** pip-audit 2.10.1, in the app's `.venv` (Python 3.15)
+- **Command:** `pip-audit -r requirements.txt`
+- **Result:** **No known vulnerabilities found**
+- **Evidence:** `security/pip-audit-before.txt`, `security/pip-audit-before.json`, `security/pip-freeze-full.txt`
+
+### Fix made: pinned dependencies
+
+`requirements.txt` was unpinned: it only said `Flask>=3.0`, so every install could pull different versions, and an audit could not say exactly what was being used. It now pins the app's runtime packages to exact versions:
+
+| Package | Version |
+|---|---|
+| blinker | 1.9.0 |
+| click | 8.5.0 |
+| colorama | 0.4.6 |
+| Flask | 3.1.3 |
+| itsdangerous | 2.2.0 |
+| Jinja2 | 3.1.6 |
+| MarkupSafe | 3.0.4 |
+| Werkzeug | 3.1.9 |
+
+A plain `pip freeze` was not used for `requirements.txt`, because the `.venv` also holds the security tools (Bandit, pip-audit and their dependencies), which the app does not need to run. The full environment is saved separately in `security/pip-freeze-full.txt`.
+
+### Vulnerabilities
+
+| Package | CVE / advisory | Severity | Fixed version? | What I did |
+|---|---|---|---|---|
+| none | none found | n/a | n/a | n/a |
+
+Because no vulnerability was found, no compensating controls were needed. "No known vulnerabilities" means none in the public advisory database on 2026-12-09; it should be re-run before each release, since new advisories are published all the time.
+
+[YOU: your view]
 
 ## 5. Before and after
 
