@@ -33,6 +33,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | 15 | 2026-12-09 | Session 8 Step 1: Bandit triage | Claude | [YOU] |
 | 16 | 2026-12-09 | Session 8 Step 2: Semgrep scan | Claude | [YOU] |
 | 17 | 2026-12-09 | Session 8 Step 3: pin and audit dependencies | Claude | [YOU] |
+| 18 | 2026-12-09 | Session 8 Step 4: fix the two B608 findings | Claude | [YOU] |
 
 ## Log entries
 
@@ -431,3 +432,24 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **What I checked:** `cat requirements.txt` showed 8 pinned packages; pip-audit reported no known vulnerabilities. I first ran the commands in the wrong environment (`.venv-semgrep`), which overwrote `requirements.txt`; re-running in `.venv` fixed it. [YOU: anything else]
 - **Decisions the AI made that I did not specify:** filtered `pip freeze` instead of using it as the practical says; saved the full freeze separately as evidence; did not make a separate `requirements-dev.txt` for the security tools.
 - **Commit:** `24917c8` Session 8 Step 3: pin requirements, pip-audit (no known vulnerabilities)
+
+---
+
+### Entry 18: Session 8 Step 4: fix the two B608 findings
+
+- **Date:** 2026-12-09
+- **Tool:** Claude (claude.ai)
+- **Task (why I used AI here):** to explain each Medium finding, then fix or justify it, one commit per fix.
+- **Prompt (verbatim):** I pasted the Step 4 instructions from the practical, starting:
+
+  ```text
+  Step 4 — Remediate
+  Work high severity first. For each fix:
+  ```
+
+- **What it produced:** an explanation of B608 (SQL injection) and why `app.py:429` was not really exploitable; edited `load_plan()` in `app.py` on my PC to use two fixed queries; then added a justification comment and `# nosec B608` to `init_db.py:203`; section 5 of `docs/security-report.md`. It checked my files matched GitHub before editing, and ran the tests on its own copy first.
+- **Decision:** [YOU]
+- **Why:** [YOU]
+- **What I checked:** Fix 1: `pytest` 16 passed; Bandit Medium went from 2 to 1. Fix 2: [YOU: pytest and Bandit result]
+- **Decisions the AI made that I did not specify:** fixed `app.py:429` even though it was a false positive, rather than just justifying it; justified `init_db.py:203` with `# nosec` instead of rewriting it; added `# noqa: S608` so Ruff stays quiet too; left the Low findings as they are.
+- **Commit:** `eee14d0` Fix B608 in app.py; [YOU: Fix 2 commit]

@@ -111,6 +111,17 @@ Because no vulnerability was found, no compensating controls were needed. "No kn
 
 [YOU: your view]
 
-## 5. Before and after
+## 5. Remediation (Step 4)
+
+There were no High findings, so the two Medium findings were worked first. Each fix was explained before it was made, tested with `pytest` (16 tests), re-scanned with Bandit, and committed on its own.
+
+| # | Finding | Action | Tests | Bandit after | Commit |
+|---|---|---|---|---|---|
+| 1 | B608 MEDIUM `app.py:429`: `ORDER BY version_no {order}` built with an f-string | **Fixed.** Replaced with two fixed queries (`_LATEST_PLAN_SQL`, `_FIRST_PLAN_SQL`); `load_plan()` picks one. No SQL is built from variables. | 16 passed | Medium 2 → 1 | `eee14d0` |
+| 2 | B608 MEDIUM `init_db.py:203`: `SELECT COUNT(*) FROM {t}` | **Justified.** SQLite cannot take a table name as a `?` parameter. `t` comes from `sqlite_master`, not user input, in a setup script only the developer runs. Marked `# nosec B608` (and `# noqa: S608` for Ruff) with the reason written in a comment above it. | [YOU: result] | [YOU: Medium 1 → 0] | [YOU] |
+
+The Low findings are justified in section 2 and left unchanged.
+
+## 6. Before and after
 
 [to do]

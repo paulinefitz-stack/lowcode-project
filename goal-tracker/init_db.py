@@ -200,7 +200,11 @@ def main(argv=None):
             " AND name NOT LIKE 'sqlite_%' ORDER BY name")]
         print(f"Database ready: {args.db}")
         for t in tables:
-            n = db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+            # Table names cannot be "?" parameters in SQLite. t comes from
+            # sqlite_master (the database's own table list), not from user
+            # input, and this script is only run by the developer.
+            sql = f"SELECT COUNT(*) FROM {t}"  # nosec B608  # noqa: S608
+            n = db.execute(sql).fetchone()[0]
             print(f"  {t:<15} {n:>4} rows")
     finally:
         db.close()
