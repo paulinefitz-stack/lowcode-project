@@ -430,4 +430,4 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 - **Why:** [YOU]
 - **What I checked:** `cat requirements.txt` showed 8 pinned packages; pip-audit reported no known vulnerabilities. I first ran the commands in the wrong environment (`.venv-semgrep`), which overwrote `requirements.txt`; re-running in `.venv` fixed it. [YOU: anything else]
 - **Decisions the AI made that I did not specify:** filtered `pip freeze` instead of using it as the practical says; saved the full freeze separately as evidence; did not make a separate `requirements-dev.txt` for the security tools.
-- **Commit:** [YOU: when this is committed]
+- **Commit:** `24917c8` Session 8 Step 3: pin requirements, pip-audit (no known vulnerabilities)
